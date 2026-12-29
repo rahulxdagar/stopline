@@ -19,7 +19,8 @@
     "synth": "cdk synth --quiet",
     "deploy": "cdk deploy",
     "destroy": "cdk destroy",
-    "dashboard": "node src/local/proxy.ts"
+    "dashboard": "node src/local/proxy.ts",
+    "fleet": "node src/simulator/aws.ts"
   },
   "dependencies": {
     "@aws-crypto/sha256-js": "^6.0.1",

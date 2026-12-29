@@ -43,18 +43,22 @@ async function refresh() {
     const { rollouts } = await get("/rollouts");
     const id = chosen ?? rollouts[0]?.id;
     showPicker(rollouts, id);
+    let about;
+    let events;
     if (id) {
-      const [about, { events }, list] = await Promise.all([
+      let list;
+      [about, { events }, list] = await Promise.all([
         get(`/rollouts/${id}`),
         get(`/rollouts/${id}/events`),
         allDevices(id),
       ]);
       current = about.rollout;
       devices = list;
-      show(about, events);
     }
+    // Shown first, because the grid cannot measure itself while hidden.
     document.querySelector("main").hidden = !id;
     $("empty").hidden = Boolean(id);
+    if (id) show(about, events);
   } catch (error) {
     $("empty").hidden = false;
     $("empty").textContent = `Lost the connection (${error.message}). Trying again.`;
@@ -74,10 +78,16 @@ function showPicker(rollouts, id) {
   $("picker").hidden = rollouts.length < 2;
 }
 
-function show({ rollout, counts }, events) {
-  const total = (key, rows = counts) => rows.reduce((sum, row) => sum + row[key], 0);
-  const back = total("rolledBack");
+/** What a device looks like to a person: back on the old version beats how it got there. */
+function tally(list) {
+  const counts = { HEALTHY: 0, WAITING: 0, FAILED: 0, SILENT: 0, BACK: 0 };
+  for (const { rolledBack, state } of list) {
+    counts[rolledBack ? "BACK" : state in counts ? state : "WAITING"] += 1;
+  }
+  return counts;
+}
 
+function show({ rollout }, events) {
   $("versions").textContent = `${rollout.fromVersion} to ${rollout.toVersion}`;
   $("status").textContent = STATUS[rollout.status];
   $("reason").textContent = rollout.statusReason;
@@ -89,6 +99,7 @@ function show({ rollout, counts }, events) {
 
   const share = Math.min(100, (100 * devices.length) / rollout.fleetSize);
   const stages = rollout.policy.stages;
+  $("how-far").textContent = `How far it got: stage ${rollout.stage + 1} of ${stages.length}`;
   $("reach").setAttribute("aria-label", `${share.toFixed(1)}% of the fleet was reached`);
   $("reach").firstElementChild.style.width = `${share}%`;
   if ($("reach").childElementCount === 1) {
@@ -101,38 +112,31 @@ function show({ rollout, counts }, events) {
   $("stages").replaceChildren(
     ...stages.map((percent, i) => {
       const label = document.createElement("span");
-      label.style.left = i === 0 ? "0" : `${percent}%`;
-      label.textContent = `Stage ${i + 1}: ${percent}%`;
+      label.style.left = `${percent}%`;
+      label.textContent = `${percent}%`;
       if (i === rollout.stage) label.style.color = "var(--ink)";
       return label;
     }),
   );
 
-  // After a halt, devices confirmed back on the old version get their own tile.
-  const shown = { HEALTHY: 0, WAITING: 0, FAILED: 0, SILENT: 0 };
-  for (const device of devices) {
-    if (device.rolledBack) continue;
-    shown[device.state in shown ? device.state : "WAITING"] += 1;
-  }
-  $("n-healthy").textContent = shown.HEALTHY.toLocaleString();
-  $("n-waiting").textContent = shown.WAITING.toLocaleString();
-  $("n-failed").textContent = shown.FAILED.toLocaleString();
-  $("n-silent").textContent = shown.SILENT.toLocaleString();
-  $("n-back").textContent = back.toLocaleString();
-  $("n-untouched").textContent = Math.max(0, rollout.fleetSize - devices.length).toLocaleString();
+  const all = tally(devices);
+  const tiles = {
+    "n-healthy": all.HEALTHY,
+    "n-waiting": all.WAITING,
+    "n-failed": all.FAILED,
+    "n-silent": all.SILENT,
+    "n-back": all.BACK,
+    "n-untouched": Math.max(0, rollout.fleetSize - devices.length),
+  };
+  for (const [id, value] of Object.entries(tiles)) $(id).textContent = value.toLocaleString();
 
   $("models").replaceChildren(
     ...rollout.models.map((model) => {
-      const rows = counts.filter((row) => row.model === model);
-      const cells = [
-        model,
-        total("HEALTHY", rows),
-        total("OFFERED", rows) + total("INSTALLED", rows),
-        total("FAILED", rows),
-        total("SILENT", rows),
-      ];
+      const counts = tally(devices.filter((device) => device.model === model));
       const tr = document.createElement("tr");
-      for (const value of cells) tr.insertCell().textContent = value.toLocaleString();
+      for (const value of [model, ...Object.values(counts)]) {
+        tr.insertCell().textContent = value.toLocaleString();
+      }
       return tr;
     }),
   );

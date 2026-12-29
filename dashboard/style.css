@@ -125,9 +125,6 @@ button.danger {
   white-space: nowrap;
   transform: translateX(-50%);
 }
-#stages span:first-child {
-  transform: none;
-}
 #stages span:last-child {
   transform: translateX(-100%);
 }
