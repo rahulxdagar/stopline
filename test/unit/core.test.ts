@@ -147,7 +147,19 @@ describe("one device's progress", () => {
     expect(apply(installed, [onNew(T0 + minutes(5))]).state).toBe("INSTALLED");
     const healthy = apply(installed, [onNew(T0 + minutes(12))]);
     expect(healthy.state).toBe("HEALTHY");
-    expect(healthy.deadline).toBeUndefined();
+  });
+
+  it("is still watched after passing, so a late crash is noticed", () => {
+    const healthy = apply(offered, [
+      { kind: "INSTALLED", at: T0 + minutes(1) },
+      onNew(T0 + minutes(12)),
+    ]);
+    // An early check-in changes nothing and costs no write; a later one renews the watch.
+    expect(observe(rollout, healthy, onNew(T0 + minutes(17)))).toBeNull();
+    const renewed = apply(healthy, [onNew(T0 + minutes(30))]);
+    expect(observe(rollout, renewed, { kind: "TIME_PASSED", at: T0 + minutes(59) })).toBeNull();
+    const quiet = apply(renewed, [{ kind: "TIME_PASSED", at: T0 + minutes(60) }]);
+    expect(quiet).toMatchObject({ state: "SILENT", reason: "Was healthy, then went quiet" });
   });
 
   it("copes with a check-in overtaking its own install report", () => {

@@ -2,11 +2,12 @@ import {
   type Attempt,
   type CountRow,
   emptyCounts,
+  isOpen,
   type Millis,
   type Rollout,
   type RolloutEvent,
 } from "../core/types.ts";
-import { type AttemptPage, isOpen, type Store } from "./store.ts";
+import type { AttemptPage, Store } from "./store.ts";
 
 /** Same behaviour as the DynamoDB store, for simulations and fast tests. */
 export class MemoryStore implements Store {

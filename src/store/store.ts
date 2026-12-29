@@ -29,6 +29,3 @@ export interface Store {
   counts(rolloutId: string): Promise<CountRow[]>;
   events(rolloutId: string): Promise<RolloutEvent[]>;
 }
-
-export const isOpen = (rollout: Rollout): boolean =>
-  rollout.status === "RUNNING" || rollout.status === "PAUSED";

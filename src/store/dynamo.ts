@@ -1,8 +1,12 @@
 import { createHash } from "node:crypto";
-import { TransactionCanceledException } from "@aws-sdk/client-dynamodb";
+import {
+  ConditionalCheckFailedException,
+  TransactionCanceledException,
+} from "@aws-sdk/client-dynamodb";
 import {
   type DynamoDBDocumentClient,
   GetCommand,
+  PutCommand,
   QueryCommand,
   TransactWriteCommand,
   type TransactWriteCommandInput,
@@ -13,11 +17,12 @@ import {
   type Attempt,
   type CountRow,
   emptyCounts,
+  isOpen,
   type Millis,
   type Rollout,
   type RolloutEvent,
 } from "../core/types.ts";
-import { type AttemptPage, isOpen, type Store } from "./store.ts";
+import type { AttemptPage, Store } from "./store.ts";
 
 /**
  * One table. Every item of a rollout shares a partition key, so its counts, events and devices can
@@ -171,7 +176,7 @@ export class DynamoStore implements Store {
     ]);
   }
 
-  replaceAttempt(before: Attempt, after: Attempt): Promise<boolean> {
+  async replaceAttempt(before: Attempt, after: Attempt): Promise<boolean> {
     const change: Record<string, number> = {};
     if (before.state !== after.state) {
       change[before.state] = -1;
@@ -179,18 +184,23 @@ export class DynamoStore implements Store {
     }
     if (after.rolledBack && !before.rolledBack) change.rolledBack = 1;
 
-    const items: TransactItems = [
-      {
-        Put: {
-          TableName: this.#table,
-          Item: this.#attemptItem(after),
-          ConditionExpression: "rev = :rev",
-          ExpressionAttributeValues: { ":rev": before.rev },
-        },
-      },
-    ];
-    if (Object.keys(change).length > 0) items.push(this.#addToCounts(before, change));
-    return this.#transact(items);
+    const put = {
+      TableName: this.#table,
+      Item: this.#attemptItem(after),
+      ConditionExpression: "rev = :rev",
+      ExpressionAttributeValues: { ":rev": before.rev },
+    };
+    if (Object.keys(change).length > 0) {
+      return this.#transact([{ Put: put }, this.#addToCounts(before, change)]);
+    }
+    // No totals to move, so a plain write will do. A transaction would cost twice as much.
+    try {
+      await this.#db.send(new PutCommand(put));
+      return true;
+    } catch (error) {
+      if (error instanceof ConditionalCheckFailedException) return false;
+      throw error;
+    }
   }
 
   async listAttempts(rolloutId: string, cursor?: string): Promise<AttemptPage> {

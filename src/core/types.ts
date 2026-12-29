@@ -18,7 +18,7 @@ export interface Policy {
   installWindowSeconds: number;
   /** How long a device must run the new version before a healthy check-in counts. */
   soakSeconds: number;
-  /** Extra time after the soak for that check-in to arrive. */
+  /** How late a check-in may be before we worry. Healthy devices get twice this. */
   silenceGraceSeconds: number;
   minStageSeconds: number;
   /** After this long without a clear answer, stop and ask a person. */
@@ -47,10 +47,13 @@ export interface Rollout {
   sweepFrom: Millis;
 }
 
+export const isOpen = (rollout: Rollout): boolean =>
+  rollout.status === "RUNNING" || rollout.status === "PAUSED";
+
 /**
  * OFFERED    the device was told to install
  * INSTALLED  it says the new version is on, but has not proved it stays up
- * HEALTHY    it checked in healthy after the soak
+ * HEALTHY    it checked in healthy after the soak, and is still being heard from
  * FAILED     the install failed, it reported a problem, or it fell back
  * SILENT     we stopped hearing from it. A crashed device looks exactly like this.
  */
@@ -64,7 +67,7 @@ export interface Attempt {
   state: AttemptState;
   offeredAt: Millis;
   installedAt?: Millis;
-  /** When silence becomes a failure. Only set while OFFERED or INSTALLED. */
+  /** When silence becomes a failure. Not set once FAILED or SILENT. */
   deadline?: Millis;
   reason?: string;
   /** Confirmed running the old version after a halt. */

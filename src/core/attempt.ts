@@ -1,4 +1,4 @@
-import type { Attempt, Millis, Policy, Rollout } from "./types.ts";
+import { type Attempt, isOpen, type Millis, type Policy, type Rollout } from "./types.ts";
 
 /** Something we learned about a device, stamped with the time the server learned it. */
 export type Observation =
@@ -40,9 +40,15 @@ export function observe(rollout: Rollout, attempt: Attempt, seen: Observation): 
   const { state } = attempt;
   if (state === "FAILED") return null;
 
-  const settle = (to: "HEALTHY" | "FAILED" | "SILENT", reason?: string): Attempt => {
-    const { deadline: _deadline, reason: _reason, ...rest } = attempt;
-    return { ...rest, state: to, rev: attempt.rev + 1, ...(reason ? { reason } : {}) };
+  const giveUp = (to: "FAILED" | "SILENT", reason: string): Attempt => {
+    const { deadline: _deadline, ...rest } = attempt;
+    return { ...rest, state: to, reason, rev: attempt.rev + 1 };
+  };
+  const graceMs = policy.silenceGraceSeconds * 1000;
+  /** Healthy, and expected to say so again. Some faults only show up an hour later. */
+  const keepWatching = (): Attempt => {
+    const { reason: _reason, ...rest } = attempt;
+    return { ...rest, state: "HEALTHY", deadline: seen.at + 2 * graceMs, rev: attempt.rev + 1 };
   };
   const install = (): Attempt => ({
     ...attempt,
@@ -54,32 +60,41 @@ export function observe(rollout: Rollout, attempt: Attempt, seen: Observation): 
 
   switch (seen.kind) {
     case "FAILED":
-      return settle("FAILED", seen.reason);
+      return giveUp("FAILED", seen.reason);
 
     case "INSTALLED":
       return state === "OFFERED" ? install() : null;
 
     case "TIME_PASSED":
       if (attempt.deadline === undefined || seen.at < attempt.deadline) return null;
-      return settle(
+      return giveUp(
         "SILENT",
-        state === "OFFERED" ? "No word after the offer" : "No word after installing",
+        {
+          OFFERED: "No word after the offer",
+          INSTALLED: "No word after installing",
+          HEALTHY: "Was healthy, then went quiet",
+          SILENT: "Silent",
+        }[state],
       );
 
     case "CHECK_IN": {
       if (seen.version === rollout.toVersion) {
-        if (!seen.healthy) return settle("FAILED", "Unhealthy on the new version");
-        if (state === "HEALTHY") return null;
+        if (!seen.healthy) return giveUp("FAILED", "Unhealthy on the new version");
+        if (state === "HEALTHY") {
+          // Renewed only when half used up, so most check-ins still cost no write.
+          const renew = isOpen(rollout) && (attempt.deadline ?? 0) - seen.at < graceMs;
+          return renew ? keepWatching() : null;
+        }
         // Already running it, so the "installed" report is late or lost. The soak starts now.
         if (attempt.installedAt === undefined) {
           return state === "OFFERED" ? install() : { ...attempt, ...restartSoak(attempt, seen.at) };
         }
         const soaked = seen.at >= attempt.installedAt + policy.soakSeconds * 1000;
-        return soaked ? settle("HEALTHY") : null;
+        return soaked ? keepWatching() : null;
       }
       // Back on the old version after installing the new one: it did not survive.
       return state === "INSTALLED" || state === "HEALTHY"
-        ? settle("FAILED", "Fell back to the old version")
+        ? giveUp("FAILED", "Fell back to the old version")
         : null;
     }
   }

@@ -89,7 +89,8 @@ function superviseFrom(rollout: Rollout, now: Millis) {
 
 async function sweep(store: Store, rollout: Rollout, now: Millis): Promise<number> {
   const lapsed = rollout.status === "RUNNING" && now >= rollout.supervisedUntil;
-  if (rollout.status === "PAUSED" || lapsed || now < rollout.sweepFrom) return 0;
+  const watching = rollout.status === "RUNNING" || rollout.status === "HALTED";
+  if (!watching || lapsed || now < rollout.sweepFrom) return 0;
   let swept = 0;
   while (swept < SWEEP_LIMIT) {
     const overdue = await store.overdueAttempts(rollout.id, now, SWEEP_BATCH);
