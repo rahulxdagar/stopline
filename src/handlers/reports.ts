@@ -11,7 +11,8 @@ import { log } from "./http.ts";
 export function createReportWorker(store: Store) {
   return async (event: SQSEvent): Promise<SQSBatchResponse> => {
     const results = await Promise.allSettled(
-      event.Records.map(({ body }) => applyReport(store, JSON.parse(body) as Report)),
+      // async, so that an unreadable message fails alone instead of taking its batch with it.
+      event.Records.map(async ({ body }) => applyReport(store, JSON.parse(body) as Report)),
     );
     const batchItemFailures = results.flatMap((result, i) => {
       if (result.status === "fulfilled") return [];

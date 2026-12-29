@@ -1,0 +1,240 @@
+:root {
+  color-scheme: light dark;
+  --surface: light-dark(#fcfcfb, #1a1a19);
+  --panel: light-dark(#ffffff, #222220);
+  --line: light-dark(#e4e3df, #383835);
+  --ink: light-dark(#1b1b19, #f0efec);
+  --ink-2: light-dark(#5f5e5a, #a5a49e);
+  --healthy: light-dark(#2a78d6, #3987e5);
+  --waiting: light-dark(#eda100, #c98500);
+  --failed: #d03b3b;
+  --untouched: light-dark(#dcdbd6, #3d3d3a);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto;
+  max-width: 1040px;
+  padding: 24px 16px 64px;
+  background: var(--surface);
+  color: var(--ink);
+  font:
+    15px / 1.5 system-ui,
+    sans-serif;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+h1 {
+  margin: 0;
+  font-size: 20px;
+}
+h2 {
+  margin: 32px 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+header p {
+  margin: 0;
+  color: var(--ink-2);
+}
+select,
+button {
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 12px;
+}
+header select {
+  margin-left: auto;
+}
+button {
+  cursor: pointer;
+}
+button:hover {
+  border-color: var(--ink-2);
+}
+button.danger {
+  background: var(--failed);
+  border-color: var(--failed);
+  color: #fff;
+}
+:focus-visible {
+  outline: 2px solid var(--healthy);
+  outline-offset: 2px;
+}
+[hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: hidden must win over any layout below */
+  display: none !important;
+}
+.verdict {
+  margin-top: 28px;
+}
+#status {
+  margin: 0;
+  font-size: clamp(30px, 6vw, 46px);
+  font-weight: 700;
+  line-height: 1.1;
+}
+#reason {
+  margin: 8px 0 16px;
+  max-width: 65ch;
+  min-height: 3em;
+  color: var(--ink-2);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#reach {
+  position: relative;
+  height: 12px;
+  background: var(--untouched);
+  border-radius: 4px;
+}
+#reach > i {
+  display: block;
+  height: 100%;
+  background: var(--healthy);
+  border-radius: 4px;
+  transition: width 0.4s;
+}
+#reach > b {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 18px;
+  background: var(--ink);
+}
+#stages {
+  position: relative;
+  height: 24px;
+  margin-top: 6px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+#stages span {
+  position: absolute;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+#stages span:first-child {
+  transform: none;
+}
+#stages span:last-child {
+  transform: translateX(-100%);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+.tiles b {
+  display: block;
+  font-size: 26px;
+  line-height: 1.2;
+}
+.tiles span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.dot {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+.dot.healthy {
+  background: var(--healthy);
+}
+.dot.waiting {
+  background: var(--waiting);
+}
+.dot.failed {
+  background: var(--failed);
+}
+.dot.silent {
+  border: 2.5px solid var(--failed);
+}
+.dot.back {
+  border: 2.5px solid var(--healthy);
+}
+.dot.untouched {
+  background: var(--untouched);
+}
+canvas {
+  display: block;
+  width: 100%;
+}
+#tip {
+  min-height: 1.5em;
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+table {
+  width: 100%;
+  max-width: 560px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: 6px 12px 6px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+th {
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+tr > :first-child {
+  text-align: left;
+}
+#events {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#events li {
+  display: grid;
+  grid-template-columns: 64px 92px 1fr;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+#events time,
+#events small {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+#events small {
+  display: block;
+}
+#empty {
+  margin-top: 64px;
+  color: var(--ink-2);
+}
+@media (max-width: 560px) {
+  #events li {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #reach > i {
+    transition: none;
+  }
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StopLine</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>StopLine</h1>
+      <p id="versions"></p>
+      <select id="picker" aria-label="Rollout"></select>
+    </header>
+
+    <main hidden>
+      <section class="verdict" aria-live="polite">
+        <p id="status"></p>
+        <p id="reason"></p>
+        <div class="actions">
+          <button type="button" data-action="pause">Pause</button>
+          <button type="button" data-action="resume">Resume</button>
+          <button type="button" data-action="halt" class="danger">Halt and roll back</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>How far it got</h2>
+        <div id="reach" role="img"><i></i></div>
+        <div id="stages"></div>
+      </section>
+
+      <section class="tiles">
+        <div><b id="n-healthy">0</b><span><i class="dot healthy"></i>Healthy</span></div>
+        <div><b id="n-waiting">0</b><span><i class="dot waiting"></i>Waiting to hear</span></div>
+        <div><b id="n-failed">0</b><span><i class="dot failed"></i>Reported a failure</span></div>
+        <div><b id="n-silent">0</b><span><i class="dot silent"></i>Went silent</span></div>
+        <div><b id="n-back">0</b><span><i class="dot back"></i>Back on the old version</span></div>
+        <div><b id="n-untouched">0</b><span><i class="dot untouched"></i>Never touched</span></div>
+      </section>
+
+      <section>
+        <h2>Every device, in the order it was reached</h2>
+        <canvas id="fleet"></canvas>
+        <p id="tip" role="status"></p>
+      </section>
+
+      <section>
+        <h2>By model</h2>
+        <table>
+          <thead>
+            <tr><th>Model</th><th>Healthy</th><th>Waiting</th><th>Failed</th><th>Silent</th></tr>
+          </thead>
+          <tbody id="models"></tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>Decisions</h2>
+        <ol id="events"></ol>
+      </section>
+    </main>
+    <p id="empty">Waiting for a rollout.</p>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

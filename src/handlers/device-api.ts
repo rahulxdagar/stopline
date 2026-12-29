@@ -4,8 +4,6 @@ import type { Store } from "../store/store.ts";
 import { type HttpEvent, type HttpResult, json, parseBody, rawBody, respond } from "./http.ts";
 import { deviceKey, isAuthentic } from "./signature.ts";
 
-export const CHECK_IN_SECONDS = 300;
-
 /** Ids become part of table keys, so the separator "#" must never get in. */
 export const idSchema = z.string().regex(/^[A-Za-z0-9._-]{1,64}$/, "Use letters, digits, . _ -");
 
@@ -22,6 +20,7 @@ export interface DeviceApiDeps {
   sendReport: (report: Report) => Promise<void>;
   fleetSecret: () => Promise<string>;
   now: () => number;
+  checkInSeconds?: number;
 }
 
 export function createDeviceApi(deps: DeviceApiDeps) {
@@ -52,7 +51,7 @@ export function createDeviceApi(deps: DeviceApiDeps) {
           { deviceId, ...parseBody(checkInSchema, body) },
           now,
         );
-        return json(200, { ...instruction, checkInAgainInSeconds: CHECK_IN_SECONDS });
+        return json(200, { ...instruction, checkInAgainInSeconds: deps.checkInSeconds ?? 300 });
       }
       if (event.routeKey === "POST /devices/{deviceId}/reports") {
         // Queued rather than handled here: when an update goes wrong, thousands arrive at once.
