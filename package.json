@@ -1,0 +1,42 @@
+{
+  "name": "stopline",
+  "version": "0.1.0",
+  "description": "Staged software updates for a fleet of machines that stop and roll back by themselves",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "biome check . && tsc --noEmit",
+    "fix": "biome check --write .",
+    "test": "vitest run --project unit --project infra",
+    "test:db": "docker compose up -d --wait && vitest run --project db",
+    "db": "docker compose up -d --wait",
+    "demo": "node src/local/demo.ts",
+    "serve": "node src/local/server.ts",
+    "experiments": "node experiments/run.ts",
+    "synth": "cdk synth --quiet",
+    "deploy": "cdk deploy",
+    "destroy": "cdk destroy"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1198.0",
+    "@aws-sdk/client-sqs": "^3.1198.0",
+    "@aws-sdk/client-ssm": "^3.1198.0",
+    "@aws-sdk/lib-dynamodb": "^3.1198.0",
+    "aws-cdk-lib": "^2.280.0",
+    "constructs": "^10.8.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/aws-lambda": "^8.10.166",
+    "@types/node": "^26.6.12",
+    "aws-cdk": "^2.1152.0",
+    "esbuild": "^0.28.2",
+    "fast-check": "^5.0.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
