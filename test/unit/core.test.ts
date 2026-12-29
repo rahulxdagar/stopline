@@ -116,6 +116,14 @@ describe("the judge", () => {
     expect(sequentialJudge(rollout, waiting, later).action).toBe("HOLD");
   });
 
+  it("names the worst-hit model even when the whole fleet is over the line", () => {
+    const rows = [
+      row({ model: "press", HEALTHY: 40, FAILED: 1 }),
+      row({ model: "sensor", HEALTHY: 1, SILENT: 12 }),
+    ];
+    expect(sequentialJudge(rollout, rows, later).reason).toContain("12 of 13");
+  });
+
   it("asks a person when more devices did not help either", () => {
     const widest = { ...rollout, widened: 3, reach: 20 };
     const rows = [row({ HEALTHY: 370, FAILED: 20 })];

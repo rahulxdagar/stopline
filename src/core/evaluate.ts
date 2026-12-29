@@ -21,6 +21,9 @@ export type Verdict =
 /** Decides what a running rollout should do next. Pluggable so experiments can compare rules. */
 export type Judge = (rollout: Rollout, rows: readonly CountRow[], now: Millis) => Verdict;
 
+const sizeOf = (c: StateCounts): number => failuresIn(c) + c.HEALTHY + pendingIn(c);
+const shareIn = ({ counts }: { counts: StateCounts }): number =>
+  failuresIn(counts) / sizeOf(counts);
 const settledIn = (c: StateCounts): number => failuresIn(c) + c.HEALTHY;
 const FINAL_STAGE_SETTLED = 0.9;
 /** After this many extra helpings without an answer, more devices are not the answer. */
@@ -53,18 +56,16 @@ export const sequentialJudge: Judge = (rollout, rows, now) => {
     })),
   ];
   const line = haltLine(policy, groups.length);
-  const worst = groups
-    .map((group) => ({ ...group, score: haltScore(w, group.counts) }))
-    .reduce((a, b) => (b.score > a.score ? b : a));
-
-  if (worst.score >= line) {
-    const { counts } = worst;
+  const overLine = groups.filter((group) => haltScore(w, group.counts) >= line);
+  if (overLine.length > 0) {
+    // Any of them is reason enough. Name the worst hit, because that is where to start looking.
+    const { name, counts } = overLine.reduce((a, b) => (shareIn(b) > shareIn(a) ? b : a));
     return {
       action: "HALT",
       reason:
-        `${failuresIn(counts)} of ${failuresIn(counts) + counts.HEALTHY + pendingIn(counts)} ` +
-        `devices failed in ${worst.name} (${counts.FAILED} reported a failure, ` +
-        `${counts.SILENT} went silent). That is too many to be normal.`,
+        `${failuresIn(counts)} of ${sizeOf(counts)} devices failed in ${name} ` +
+        `(${counts.FAILED} reported a failure, ${counts.SILENT} went silent). ` +
+        "That is too many to be normal.",
     };
   }
 
