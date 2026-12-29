@@ -1,14 +1,17 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
-import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
+import { isMainThread, parentPort, Worker } from "node:worker_threads";
 import { type SimulationResult, simulate } from "../src/simulator/engine.ts";
 import { SCENARIOS, scenarioNamed } from "../src/simulator/scenario.ts";
 import { RULES } from "./judges.ts";
 import { quantile, wilson } from "./statistics.ts";
 
 const FLEET = 2000;
-const FIRST_SEED = 1000;
+const FIRST_SEED = Number(process.env.FIRST_SEED ?? 2000);
+const OUTPUT = process.env.OUTPUT ?? "results/run-2.json";
+/** Small pieces keep every core busy to the end, instead of waiting for the slowest rule. */
+const PIECE = 25;
 const RUNS = Number(process.env.RUNS ?? 500);
 
 interface Job {
@@ -16,18 +19,24 @@ interface Job {
   scenario: string;
 }
 
-if (isMainThread) await main();
-else await work(workerData as Job[]);
+interface Piece extends Job {
+  from: number;
+  to: number;
+}
 
-async function work(jobs: Job[]): Promise<void> {
-  for (const job of jobs) {
-    const rule = RULES.find((r) => r.name === job.rule);
-    if (!rule) throw new Error(`No rule ${job.rule}`);
+if (isMainThread) await main();
+else work();
+
+/** Asks for a piece, plays it, hands back the results, and asks again. */
+function work(): void {
+  parentPort?.on("message", async ({ rule: name, scenario, from, to }: Piece) => {
+    const rule = RULES.find((r) => r.name === name);
+    if (!rule) throw new Error(`No rule ${name}`);
     const results: SimulationResult[] = [];
-    for (let i = 0; i < RUNS; i++) {
+    for (let i = from; i < to; i++) {
       results.push(
         await simulate({
-          scenario: scenarioNamed(job.scenario),
+          scenario: scenarioNamed(scenario),
           policy: rule.policy,
           judge: rule.judge,
           fleetSize: FLEET,
@@ -35,8 +44,8 @@ async function work(jobs: Job[]): Promise<void> {
         }),
       );
     }
-    parentPort?.postMessage({ ...job, ...summarize(results) });
-  }
+    parentPort?.postMessage(results);
+  });
 }
 
 function summarize(results: SimulationResult[]) {
@@ -69,26 +78,45 @@ type Row = Job & ReturnType<typeof summarize>;
 
 async function main(): Promise<void> {
   const jobs = SCENARIOS.flatMap((s) => RULES.map((r) => ({ rule: r.name, scenario: s.name })));
-  const workers = Math.min(jobs.length, Math.max(1, availableParallelism() - 2));
-  const rows: Row[] = [];
+  const pieces: Piece[] = jobs.flatMap((job) =>
+    Array.from({ length: Math.ceil(RUNS / PIECE) }, (_, i) => ({
+      ...job,
+      from: i * PIECE,
+      to: Math.min(RUNS, (i + 1) * PIECE),
+    })),
+  );
+  const collected = new Map<string, SimulationResult[]>();
+  const keyOf = (job: Job) => `${job.scenario}/${job.rule}`;
+  const cores = Math.max(1, availableParallelism() - 2);
+
   await Promise.all(
-    Array.from({ length: workers }, (_, w) => {
-      const share = jobs.filter((_, i) => i % workers === w);
-      const worker = new Worker(fileURLToPath(import.meta.url), { workerData: share });
-      worker.on("message", (row: Row) => rows.push(row));
+    Array.from({ length: Math.min(cores, pieces.length) }, () => {
+      const worker = new Worker(fileURLToPath(import.meta.url));
       return new Promise<void>((done, fail) => {
+        let piece: Piece | undefined;
+        const next = () => {
+          piece = pieces.pop();
+          if (piece) worker.postMessage(piece);
+          else worker.terminate().then(() => done(), fail);
+        };
         worker.on("error", fail);
-        worker.on("exit", (code) => (code === 0 ? done() : fail(new Error(`Worker: ${code}`))));
+        worker.on("message", (results: SimulationResult[]) => {
+          if (piece)
+            collected.set(keyOf(piece), [...(collected.get(keyOf(piece)) ?? []), ...results]);
+          next();
+        });
+        next();
       });
     }),
   );
-  const order = (row: Row) =>
-    jobs.findIndex((j) => j.rule === row.rule && j.scenario === row.scenario);
-  rows.sort((a, b) => order(a) - order(b));
+  const rows: Row[] = jobs.map((job) => ({
+    ...job,
+    ...summarize(collected.get(keyOf(job)) ?? []),
+  }));
 
   mkdirSync("results", { recursive: true });
   const about = { fleet: FLEET, runs: RUNS, firstSeed: FIRST_SEED };
-  writeFileSync("results/experiment.json", `${JSON.stringify({ about, rows }, null, 2)}\n`);
+  writeFileSync(OUTPUT, `${JSON.stringify({ about, rows }, null, 2)}\n`);
 
   for (const scenario of SCENARIOS) {
     console.log(`\n${scenario.title}`);

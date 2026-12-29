@@ -28,6 +28,16 @@ const limit =
     return byTheClock(rollout, rows, now);
   };
 
+/** A more patient version: let the stage finish, then look at the failure rate once. */
+const limitAtEnd =
+  (maxRate: number): Judge =>
+  (rollout, rows, now) => {
+    if (seconds(rollout, now) < rollout.policy.minStageSeconds) {
+      return { action: "HOLD", reason: "Waiting" };
+    }
+    return limit(maxRate)(rollout, rows, now);
+  };
+
 export interface Rule {
   name: string;
   judge: Judge;
@@ -39,5 +49,7 @@ export const RULES: Rule[] = [
   { name: "Stages by the clock", judge: byTheClock, policy: defaultPolicy },
   { name: "5% limit", judge: limit(0.05), policy: defaultPolicy },
   { name: "10% limit", judge: limit(0.1), policy: defaultPolicy },
+  { name: "5% limit, end of stage", judge: limitAtEnd(0.05), policy: defaultPolicy },
+  { name: "10% limit, end of stage", judge: limitAtEnd(0.1), policy: defaultPolicy },
   { name: "StopLine", judge: sequentialJudge, policy: defaultPolicy },
 ];

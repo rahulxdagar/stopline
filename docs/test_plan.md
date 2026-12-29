@@ -61,3 +61,37 @@ to expect. Reports can arrive late, twice (5%) or never (0.5%).
 
 If a simple limit breaks no more devices and stops no more good updates, the extra statistics are not
 worth having, and the README has to say so.
+
+---
+
+# Second run
+
+Written after the first run and before the second. The first results stay in
+[results/run-1.json](../results/run-1.json).
+
+## What the first run showed
+
+- **One of my expectations was wrong.** StopLine never halted a good update, but it paused 11.6% of
+  them to ask a person. With about 100 devices in stage one, four unlucky failures are enough to leave
+  the test undecided, and then it had nothing left to do but wait six hours.
+- **The comparison was unfair.** Both limits stopped almost every good update, because they judge while
+  results are still coming in and failures come in first. A careful team would wait for the stage to
+  finish.
+
+## What changed
+
+1. When a stage has answered and the result is still unclear, StopLine adds a few more devices (as many
+   as stage one had), up to three times, before it asks a person.
+2. Two rules were added: the 5% and 10% limits, checked **once at the end of each stage**.
+3. One situation was added: _noisy_, a good update on a fleet that fails twice as often (4%) as
+   StopLine was told. It shows what happens when that setting is wrong.
+
+I built this using seeds 1 to 150. The second run uses seeds 2000 to 2499, which nothing has seen.
+
+## What I expect now
+
+- StopLine stops under 2% of good updates.
+- Checking at the end of a stage makes the simple limits much better. For _crash_ I expect no
+  difference in broken devices, because all of stage one has the update within five minutes anyway.
+- StopLine should be ahead in _late_ and in how fast it stops _install_.
+- In _noisy_ it will stop more good updates. In _outage_ it still stops nearly all of them.

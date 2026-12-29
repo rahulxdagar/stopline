@@ -12,14 +12,14 @@ const afterInstall = (policy: Policy, installedAt: Millis): Millis =>
 
 export function newAttempt(
   rollout: Rollout,
-  device: { id: string; model: string; stage: number },
+  device: { id: string; model: string },
   now: Millis,
 ): Attempt {
   return {
     rolloutId: rollout.id,
     deviceId: device.id,
     model: device.model,
-    stage: device.stage,
+    stage: rollout.stage,
     state: "OFFERED",
     offeredAt: now,
     deadline: now + rollout.policy.installWindowSeconds * 1000,

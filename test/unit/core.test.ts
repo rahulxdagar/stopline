@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { type Observation, observe } from "../../src/core/attempt.ts";
-import { bucketOf, stageOf } from "../../src/core/cohort.ts";
+import { bucketOf, isWithinReach } from "../../src/core/cohort.ts";
 import { sequentialJudge } from "../../src/core/evaluate.ts";
 import { devicesNeededToPass } from "../../src/core/evidence.ts";
 import { defaultPolicy, policyProblems } from "../../src/core/policy.ts";
@@ -12,6 +12,8 @@ const rollout: Rollout = {
   ...plan("r-1"),
   status: "RUNNING",
   stage: 0,
+  reach: 5,
+  widened: 0,
   stageStartedAt: T0,
   createdAt: T0,
   createdBy: "tester",
@@ -23,12 +25,16 @@ const rollout: Rollout = {
 const later = T0 + minutes(45);
 
 describe("which devices go first", () => {
-  it("spreads devices evenly and never drops one from a later stage", () => {
-    const stages = Array.from({ length: 20_000 }, (_, i) => stageOf("r-1", `d-${i}`, [5, 25, 100]));
-    const share = (stage: number) => stages.filter((s) => s === stage).length / stages.length;
-    expect(share(0)).toBeCloseTo(0.05, 1);
-    expect(share(1)).toBeCloseTo(0.2, 1);
-    expect(share(2)).toBeCloseTo(0.75, 1);
+  it("reaches the right share, and never drops a device as it grows", () => {
+    const ids = Array.from({ length: 20_000 }, (_, i) => `d-${i}`);
+    let before = new Set<string>();
+    for (const reach of [5, 25, 100]) {
+      const now = new Set(ids.filter((id) => isWithinReach("r-1", id, reach)));
+      expect(now.size / ids.length).toBeCloseTo(reach / 100, 1);
+      expect(before.isSubsetOf(now)).toBe(true);
+      before = now;
+    }
+    expect(before.size).toBe(ids.length);
   });
 
   it("picks different test devices for each rollout", () => {
@@ -102,10 +108,19 @@ describe("the judge", () => {
     expect(verdict.reason).toContain("model sensor");
   });
 
-  it("asks a person when time runs out without an answer", () => {
+  it("tries a few more devices when the first group leaves it unsure", () => {
     const rows = [row({ HEALTHY: 95, FAILED: 6 })];
-    expect(sequentialJudge(rollout, rows, T0 + minutes(359)).action).toBe("HOLD");
-    expect(sequentialJudge(rollout, rows, T0 + minutes(361)).action).toBe("PAUSE");
+    expect(sequentialJudge(rollout, rows, later).action).toBe("WIDEN");
+    // Not while answers are still coming in: those may settle it.
+    const waiting = [row({ HEALTHY: 60, FAILED: 4, INSTALLED: 30 })];
+    expect(sequentialJudge(rollout, waiting, later).action).toBe("HOLD");
+  });
+
+  it("asks a person when more devices did not help either", () => {
+    const widest = { ...rollout, widened: 3, reach: 20 };
+    const rows = [row({ HEALTHY: 370, FAILED: 20 })];
+    expect(sequentialJudge(widest, rows, T0 + minutes(359)).action).toBe("HOLD");
+    expect(sequentialJudge(widest, rows, T0 + minutes(361)).action).toBe("PAUSE");
   });
 
   it("completes the last stage only once most of the fleet has answered", () => {
@@ -116,7 +131,7 @@ describe("the judge", () => {
   });
 
   it("never gets less worried when another device fails", () => {
-    const rank = { ADVANCE: 0, COMPLETE: 0, HOLD: 1, PAUSE: 1, HALT: 2 };
+    const rank = { ADVANCE: 0, COMPLETE: 0, HOLD: 1, WIDEN: 1, PAUSE: 1, HALT: 2 };
     const n = fc.nat({ max: 300 });
     fc.assert(
       fc.property(n, n, n, (HEALTHY, FAILED, INSTALLED) => {

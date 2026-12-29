@@ -34,6 +34,11 @@ export interface Rollout {
   policy: Policy;
   status: RolloutStatus;
   stage: number;
+  /** Share of the fleet, in percent, that may have the update right now. */
+  reach: number;
+  /** How often this stage was given a few more devices because the evidence was not clear. */
+  widened: number;
+  /** When the stage began or was last widened. */
   stageStartedAt: Millis;
   createdAt: Millis;
   createdBy: string;
@@ -63,6 +68,7 @@ export interface Attempt {
   rolloutId: string;
   deviceId: string;
   model: string;
+  /** The stage the rollout was in when this device got its offer. */
   stage: number;
   state: AttemptState;
   offeredAt: Millis;
@@ -88,7 +94,7 @@ export interface RolloutEvent {
   revision: number;
   at: Millis;
   actor: string;
-  type: "CREATED" | "ADVANCED" | "HALTED" | "PAUSED" | "RESUMED" | "COMPLETED";
+  type: "CREATED" | "ADVANCED" | "WIDENED" | "HALTED" | "PAUSED" | "RESUMED" | "COMPLETED";
   reason: string;
   counts?: StateCounts;
 }

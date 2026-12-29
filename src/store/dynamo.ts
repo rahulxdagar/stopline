@@ -119,13 +119,16 @@ export class DynamoStore implements Store {
           TableName: this.#table,
           Key: { PK: rolloutKey(next.id), SK: "META" },
           UpdateExpression:
-            "SET #status = :status, #stage = :stage, stageStartedAt = :started, " +
+            "SET #status = :status, #stage = :stage, reach = :reach, widened = :widened, " +
+            "stageStartedAt = :started, " +
             "statusReason = :reason, revision = :next, supervisedUntil = :until, sweepFrom = :sweep",
           ConditionExpression: "revision = :expected",
           ExpressionAttributeNames: { "#status": "status", "#stage": "stage" },
           ExpressionAttributeValues: {
             ":status": next.status,
             ":stage": next.stage,
+            ":reach": next.reach,
+            ":widened": next.widened,
             ":started": next.stageStartedAt,
             ":reason": next.statusReason,
             ":next": next.revision,

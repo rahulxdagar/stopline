@@ -1,4 +1,4 @@
-import { type Judge, sequentialJudge } from "../core/evaluate.ts";
+import { type Judge, sequentialJudge, widerReach } from "../core/evaluate.ts";
 import { type Millis, type Rollout, type RolloutEvent, sumCounts } from "../core/types.ts";
 import type { Store } from "../store/store.ts";
 import { markSilent } from "./devices.ts";
@@ -10,7 +10,7 @@ const SWEEP_LIMIT = 5_000;
 
 export interface Outcome {
   rolloutId?: string;
-  action: "IDLE" | "HOLD" | "ADVANCE" | "COMPLETE" | "HALT" | "PAUSE" | "SUPERSEDED";
+  action: "IDLE" | "HOLD" | "ADVANCE" | "WIDEN" | "COMPLETE" | "HALT" | "PAUSE" | "SUPERSEDED";
   reason: string;
   swept: number;
 }
@@ -44,6 +44,16 @@ export async function supervise(
       status: "RUNNING",
       type: "ADVANCED",
       stage: rollout.stage + 1,
+      reach: rollout.policy.stages[rollout.stage + 1] ?? 100,
+      widened: 0,
+      stageStartedAt: now,
+      ...supervision,
+    },
+    WIDEN: {
+      status: "RUNNING",
+      type: "WIDENED",
+      reach: widerReach(rollout) ?? rollout.reach,
+      widened: rollout.widened + 1,
       stageStartedAt: now,
       ...supervision,
     },

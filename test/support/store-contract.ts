@@ -132,6 +132,33 @@ export function storeContract(name: string, open: () => Promise<Store>): void {
       expect((await store.events("r-1")).map((e) => e.type)).toEqual(["CREATED", "HALTED"]);
     });
 
+    it("widens an unclear stage and then reaches devices it did not reach before", async () => {
+      const rollout = await start(store, "r-1");
+      const ids = devicesIn(rollout, 100);
+      await Promise.all(ids.map((id) => checkIn(store, device(id), T0)));
+      const receivedAt = T0 + seconds(60);
+      await Promise.all(
+        ids.map((deviceId, i) =>
+          applyReport(store, {
+            rolloutId: "r-1",
+            deviceId,
+            outcome: i < 5 ? "FAILED" : "INSTALLED",
+            receivedAt,
+          }),
+        ),
+      );
+      const soaked = T0 + minutes(12);
+      await Promise.all(ids.slice(5).map((id) => checkIn(store, device(id, "1.1.0"), soaked)));
+      await store.extendSupervision("r-1", T0 + minutes(40), T0);
+
+      expect(await supervise(store, T0 + minutes(31))).toMatchObject({ action: "WIDEN" });
+      expect(await store.getRollout("r-1")).toMatchObject({ stage: 0, reach: 10, widened: 1 });
+      const more = devicesIn(rollout, 1, false, 10);
+      expect(await checkIn(store, device(more[0] ?? ""), T0 + minutes(32))).toMatchObject({
+        action: "INSTALL",
+      });
+    });
+
     it("stops offering when the evaluator stops running", async () => {
       const rollout = await start(store, "r-1");
       const [first = "", second = "", third = ""] = devicesIn(rollout, 3);

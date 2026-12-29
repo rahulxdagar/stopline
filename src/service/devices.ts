@@ -1,5 +1,5 @@
 import { newAttempt, type Observation, observe } from "../core/attempt.ts";
-import { stageOf } from "../core/cohort.ts";
+import { isWithinReach } from "../core/cohort.ts";
 import type { Attempt, Millis, Rollout } from "../core/types.ts";
 import type { Store } from "../store/store.ts";
 
@@ -51,15 +51,14 @@ export async function checkIn(store: Store, device: CheckIn, now: Millis): Promi
 
   if (!attempt) {
     if (rollout.status === "HALTED" && device.version === rollout.toVersion) return rollBack;
-    const stage = stageOf(rollout.id, device.deviceId, rollout.policy.stages);
     const eligible =
       mayOffer(rollout, now) &&
-      stage <= rollout.stage &&
       device.version === rollout.fromVersion &&
-      device.healthy;
+      device.healthy &&
+      isWithinReach(rollout.id, device.deviceId, rollout.reach);
     if (!eligible) return NONE;
     await store.createAttempt(
-      newAttempt(rollout, { id: device.deviceId, model: device.model, stage }, now),
+      newAttempt(rollout, { id: device.deviceId, model: device.model }, now),
     );
     // If that returned false, the same device asked twice at once. Same answer either way.
     return install;

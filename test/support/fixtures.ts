@@ -42,13 +42,14 @@ export const attemptFor = (rollout: Rollout, over: Partial<Attempt> = {}): Attem
   ...over,
 });
 
-/** Device ids that belong to the first stage (or, with `inside` false, that do not). */
-export function devicesIn(rollout: Rollout, count: number, inside = true): string[] {
-  const limit = (rollout.policy.stages[0] ?? 0) * 100;
+/** Device ids inside the first stage, or outside it but below `reach` percent. */
+export function devicesIn(rollout: Rollout, count: number, inside = true, reach = 100): string[] {
+  const first = (rollout.policy.stages[0] ?? 0) * 100;
   const found: string[] = [];
   for (let i = 0; found.length < count; i++) {
     const id = `device-${i}`;
-    if (bucketOf(rollout.id, id) < limit === inside) found.push(id);
+    const bucket = bucketOf(rollout.id, id);
+    if (bucket < first === inside && bucket < reach * 100) found.push(id);
   }
   return found;
 }

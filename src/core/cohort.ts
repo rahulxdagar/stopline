@@ -10,12 +10,9 @@ export function bucketOf(rolloutId: string, deviceId: string): number {
   return createHash("sha256").update(`${rolloutId}:${deviceId}`).digest().readUInt32BE(0) % BUCKETS;
 }
 
-/** The first stage that includes this device. Stages only ever grow, so nobody is dropped later. */
-export function stageOf(rolloutId: string, deviceId: string, stages: readonly number[]): number {
-  const bucket = bucketOf(rolloutId, deviceId);
-  const index = stages.findIndex((percent) => bucket < (percent / 100) * BUCKETS);
-  return index === -1 ? stages.length - 1 : index;
-}
+/** Reach only ever grows, so a device that is in stays in. */
+export const isWithinReach = (rolloutId: string, deviceId: string, reach: number): boolean =>
+  reach >= 100 || bucketOf(rolloutId, deviceId) < (reach / 100) * BUCKETS;
 
 /** Expected number of new devices in one stage. */
 export function stageSize(stages: readonly number[], stage: number, fleetSize: number): number {

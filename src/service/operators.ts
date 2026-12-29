@@ -35,6 +35,8 @@ export async function startRollout(
     ...input,
     status: "RUNNING",
     stage: 0,
+    reach: input.policy.stages[0] ?? 100,
+    widened: 0,
     stageStartedAt: now,
     createdAt: now,
     createdBy: actor,

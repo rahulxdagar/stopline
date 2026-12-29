@@ -13,6 +13,7 @@ import { type CountRow, type Millis, type Rollout, type StateCounts, sumCounts }
 export type Verdict =
   | { action: "HOLD"; reason: string }
   | { action: "ADVANCE"; reason: string }
+  | { action: "WIDEN"; reason: string }
   | { action: "COMPLETE"; reason: string }
   | { action: "HALT"; reason: string }
   | { action: "PAUSE"; reason: string };
@@ -22,6 +23,18 @@ export type Judge = (rollout: Rollout, rows: readonly CountRow[], now: Millis) =
 
 const settledIn = (c: StateCounts): number => failuresIn(c) + c.HEALTHY;
 const FINAL_STAGE_SETTLED = 0.9;
+/** After this many extra helpings without an answer, more devices are not the answer. */
+export const MAX_WIDENINGS = 3;
+const NEARLY_ALL_SETTLED = 0.95;
+
+/** One more helping, the size of the first stage, but never as much as the next stage allows. */
+export function widerReach(rollout: Rollout): number | null {
+  const { stages } = rollout.policy;
+  const next = stages[rollout.stage + 1];
+  if (next === undefined || rollout.widened >= MAX_WIDENINGS) return null;
+  const reach = rollout.reach + (stages[0] ?? 0);
+  return reach < next ? reach : null;
+}
 
 export const sequentialJudge: Judge = (rollout, rows, now) => {
   const { policy, stage } = rollout;
@@ -67,6 +80,19 @@ export const sequentialJudge: Judge = (rollout, rows, now) => {
     if (!lastStage) return { action: "ADVANCE", reason };
     if (settled >= FINAL_STAGE_SETTLED || elapsed >= policy.maxStageSeconds) {
       return { action: "COMPLETE", reason };
+    }
+  }
+  // Everyone has answered and it is still not clear. Waiting will not help; a few more devices will.
+  const answered = settledIn(current) / Math.max(1, settledIn(current) + pendingIn(current));
+  if (!passes && elapsed >= policy.minStageSeconds && answered >= NEARLY_ALL_SETTLED) {
+    const reach = widerReach(rollout);
+    if (reach !== null) {
+      return {
+        action: "WIDEN",
+        reason:
+          `${current.HEALTHY} healthy, ${failuresIn(current)} failed: too few to be sure. ` +
+          `Trying a few more devices, up to ${reach}% of the fleet.`,
+      };
     }
   }
   if (!passes && elapsed >= policy.maxStageSeconds) {

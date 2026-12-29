@@ -22,6 +22,8 @@ export interface Scenario {
   name: string;
   title: string;
   fault?: Fault;
+  /** Multiplies the normal failures, for a fleet that is less reliable than we were told. */
+  noise?: number;
   /** Part of the fleet loses its network for a while, which is nobody's fault. */
   outage?: { share: number; startSeconds: number; lengthSeconds: number };
 }
@@ -50,6 +52,7 @@ export const SCENARIOS: Scenario[] = [
     title: "A good update, while 30% of sites lose their network for 2 hours",
     outage: { share: 0.3, startSeconds: 45 * 60, lengthSeconds: 2 * 3600 },
   },
+  { name: "noisy", title: "A good update on a fleet that fails twice as often", noise: 2 },
 ];
 
 export function scenarioNamed(name: string): Scenario {
@@ -82,7 +85,7 @@ export function fateOf(scenario: Scenario, model: string, random: Random): Fate 
     if (fault.kind === "report") return { kind: "INSTALL_FAILS", causedByUpdate: true };
     return { kind: "CRASHES", afterSeconds: fault.after ? between(random, ...fault.after) : 0 };
   }
-  const luck = random();
+  const luck = random() / (scenario.noise ?? 1);
   if (luck < NATURAL_INSTALL_FAILURE) return { kind: "INSTALL_FAILS", causedByUpdate: false };
   if (luck < NATURAL_INSTALL_FAILURE + NATURAL_DROPOUT) return { kind: "DROPS_OUT" };
   return { kind: "WORKS" };
