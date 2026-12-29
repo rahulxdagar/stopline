@@ -1,0 +1,569 @@
+{
+  "about": {
+    "fleet": 2000,
+    "runs": 500,
+    "firstSeed": 1000
+  },
+  "rows": [
+    {
+      "rule": "All at once",
+      "scenario": "good",
+      "runs": 500,
+      "stopped": 0,
+      "paused": 0,
+      "stoppedInterval": [
+        0,
+        0.007624618530903363
+      ],
+      "brokenMedian": 0,
+      "broken95": 0,
+      "minutesToDecideMedian": 30,
+      "minutesToFinishMedian": 30,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "Stages by the clock",
+      "scenario": "good",
+      "runs": 500,
+      "stopped": 0,
+      "paused": 0,
+      "stoppedInterval": [
+        0,
+        0.007624618530903363
+      ],
+      "brokenMedian": 0,
+      "broken95": 0,
+      "minutesToDecideMedian": 90,
+      "minutesToFinishMedian": 90,
+      "lastStageMedian": 3
+    },
+    {
+      "rule": "5% limit",
+      "scenario": "good",
+      "runs": 500,
+      "stopped": 500,
+      "paused": 0,
+      "stoppedInterval": [
+        0.9923753814690965,
+        0.9999999999999998
+      ],
+      "brokenMedian": 0,
+      "broken95": 0,
+      "minutesToDecideMedian": 45,
+      "minutesToFinishMedian": null,
+      "lastStageMedian": 2
+    },
+    {
+      "rule": "10% limit",
+      "scenario": "good",
+      "runs": 500,
+      "stopped": 496,
+      "paused": 0,
+      "stoppedInterval": [
+        0.9796126401630989,
+        0.9968847352024923
+      ],
+      "brokenMedian": 0,
+      "broken95": 0,
+      "minutesToDecideMedian": 45,
+      "minutesToFinishMedian": 90,
+      "lastStageMedian": 2
+    },
+    {
+      "rule": "StopLine",
+      "scenario": "good",
+      "runs": 500,
+      "stopped": 58,
+      "paused": 58,
+      "stoppedInterval": [
+        0.09081324505614745,
+        0.14704246197558637
+      ],
+      "brokenMedian": 0,
+      "broken95": 0,
+      "minutesToDecideMedian": 90,
+      "minutesToFinishMedian": 90,
+      "lastStageMedian": 3
+    },
+    {
+      "rule": "All at once",
+      "scenario": "crash",
+      "runs": 500,
+      "stopped": 0,
+      "paused": 0,
+      "stoppedInterval": [
+        0,
+        0.007624618530903363
+      ],
+      "brokenMedian": 1145,
+      "broken95": 1180,
+      "minutesToDecideMedian": 30,
+      "minutesToFinishMedian": 30,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "Stages by the clock",
+      "scenario": "crash",
+      "runs": 500,
+      "stopped": 0,
+      "paused": 0,
+      "stoppedInterval": [
+        0,
+        0.007624618530903363
+      ],
+      "brokenMedian": 1148,
+      "broken95": 1182,
+      "minutesToDecideMedian": 90,
+      "minutesToFinishMedian": 90,
+      "lastStageMedian": 3
+    },
+    {
+      "rule": "5% limit",
+      "scenario": "crash",
+      "runs": 500,
+      "stopped": 500,
+      "paused": 0,
+      "stoppedInterval": [
+        0.9923753814690965,
+        0.9999999999999998
+      ],
+      "brokenMedian": 57,
+      "broken95": 70,
+      "minutesToDecideMedian": 16,
+      "minutesToFinishMedian": null,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "10% limit",
+      "scenario": "crash",
+      "runs": 500,
+      "stopped": 500,
+      "paused": 0,
+      "stoppedInterval": [
+        0.9923753814690965,
+        0.9999999999999998
+      ],
+      "brokenMedian": 57,
+      "broken95": 70,
+      "minutesToDecideMedian": 16,
+      "minutesToFinishMedian": null,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "StopLine",
+      "scenario": "crash",
+      "runs": 500,
+      "stopped": 500,
+      "paused": 0,
+      "stoppedInterval": [
+        0.9923753814690965,
+        0.9999999999999998
+      ],
+      "brokenMedian": 57,
+      "broken95": 70,
+      "minutesToDecideMedian": 16,
+      "minutesToFinishMedian": null,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "All at once",
+      "scenario": "install",
+      "runs": 500,
+      "stopped": 0,
+      "paused": 0,
+      "stoppedInterval": [
+        0,
+        0.007624618530903363
+      ],
+      "brokenMedian": 573,
+      "broken95": 607,
+      "minutesToDecideMedian": 30,
+      "minutesToFinishMedian": 30,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "Stages by the clock",
+      "scenario": "install",
+      "runs": 500,
+      "stopped": 0,
+      "paused": 0,
+      "stoppedInterval": [
+        0,
+        0.007624618530903363
+      ],
+      "brokenMedian": 575,
+      "broken95": 612,
+      "minutesToDecideMedian": 90,
+      "minutesToFinishMedian": 90,
+      "lastStageMedian": 3
+    },
+    {
+      "rule": "5% limit",
+      "scenario": "install",
+      "runs": 500,
+      "stopped": 500,
+      "paused": 0,
+      "stoppedInterval": [
+        0.9923753814690965,
+        0.9999999999999998
+      ],
+      "brokenMedian": 27,
+      "broken95": 35,
+      "minutesToDecideMedian": 5,
+      "minutesToFinishMedian": null,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "10% limit",
+      "scenario": "install",
+      "runs": 500,
+      "stopped": 500,
+      "paused": 0,
+      "stoppedInterval": [
+        0.9923753814690965,
+        0.9999999999999998
+      ],
+      "brokenMedian": 27,
+      "broken95": 35,
+      "minutesToDecideMedian": 5,
+      "minutesToFinishMedian": null,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "StopLine",
+      "scenario": "install",
+      "runs": 500,
+      "stopped": 500,
+      "paused": 0,
+      "stoppedInterval": [
+        0.9923753814690965,
+        0.9999999999999998
+      ],
+      "brokenMedian": 16,
+      "broken95": 24,
+      "minutesToDecideMedian": 3,
+      "minutesToFinishMedian": null,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "All at once",
+      "scenario": "one-model",
+      "runs": 500,
+      "stopped": 0,
+      "paused": 0,
+      "stoppedInterval": [
+        0,
+        0.007624618530903363
+      ],
+      "brokenMedian": 152,
+      "broken95": 175,
+      "minutesToDecideMedian": 30,
+      "minutesToFinishMedian": 30,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "Stages by the clock",
+      "scenario": "one-model",
+      "runs": 500,
+      "stopped": 0,
+      "paused": 0,
+      "stoppedInterval": [
+        0,
+        0.007624618530903363
+      ],
+      "brokenMedian": 154,
+      "broken95": 174,
+      "minutesToDecideMedian": 90,
+      "minutesToFinishMedian": 90,
+      "lastStageMedian": 3
+    },
+    {
+      "rule": "5% limit",
+      "scenario": "one-model",
+      "runs": 500,
+      "stopped": 500,
+      "paused": 0,
+      "stoppedInterval": [
+        0.9923753814690965,
+        0.9999999999999998
+      ],
+      "brokenMedian": 8,
+      "broken95": 14,
+      "minutesToDecideMedian": 17,
+      "minutesToFinishMedian": null,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "10% limit",
+      "scenario": "one-model",
+      "runs": 500,
+      "stopped": 500,
+      "paused": 0,
+      "stoppedInterval": [
+        0.9923753814690965,
+        0.9999999999999998
+      ],
+      "brokenMedian": 10,
+      "broken95": 43,
+      "minutesToDecideMedian": 17,
+      "minutesToFinishMedian": null,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "StopLine",
+      "scenario": "one-model",
+      "runs": 500,
+      "stopped": 500,
+      "paused": 10,
+      "stoppedInterval": [
+        0.9923753814690965,
+        0.9999999999999998
+      ],
+      "brokenMedian": 8,
+      "broken95": 13,
+      "minutesToDecideMedian": 18,
+      "minutesToFinishMedian": null,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "All at once",
+      "scenario": "subtle",
+      "runs": 500,
+      "stopped": 0,
+      "paused": 0,
+      "stoppedInterval": [
+        0,
+        0.007624618530903363
+      ],
+      "brokenMedian": 190,
+      "broken95": 210,
+      "minutesToDecideMedian": 30,
+      "minutesToFinishMedian": 30,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "Stages by the clock",
+      "scenario": "subtle",
+      "runs": 500,
+      "stopped": 0,
+      "paused": 0,
+      "stoppedInterval": [
+        0,
+        0.007624618530903363
+      ],
+      "brokenMedian": 192,
+      "broken95": 213,
+      "minutesToDecideMedian": 90,
+      "minutesToFinishMedian": 90,
+      "lastStageMedian": 3
+    },
+    {
+      "rule": "5% limit",
+      "scenario": "subtle",
+      "runs": 500,
+      "stopped": 500,
+      "paused": 0,
+      "stoppedInterval": [
+        0.9923753814690965,
+        0.9999999999999998
+      ],
+      "brokenMedian": 9,
+      "broken95": 15,
+      "minutesToDecideMedian": 17,
+      "minutesToFinishMedian": null,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "10% limit",
+      "scenario": "subtle",
+      "runs": 500,
+      "stopped": 500,
+      "paused": 0,
+      "stoppedInterval": [
+        0.9923753814690965,
+        0.9999999999999998
+      ],
+      "brokenMedian": 11,
+      "broken95": 47,
+      "minutesToDecideMedian": 17,
+      "minutesToFinishMedian": null,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "StopLine",
+      "scenario": "subtle",
+      "runs": 500,
+      "stopped": 500,
+      "paused": 75,
+      "stoppedInterval": [
+        0.9923753814690965,
+        0.9999999999999998
+      ],
+      "brokenMedian": 9,
+      "broken95": 15,
+      "minutesToDecideMedian": 19,
+      "minutesToFinishMedian": null,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "All at once",
+      "scenario": "late",
+      "runs": 500,
+      "stopped": 0,
+      "paused": 0,
+      "stoppedInterval": [
+        0,
+        0.007624618530903363
+      ],
+      "brokenMedian": 858,
+      "broken95": 891,
+      "minutesToDecideMedian": 30,
+      "minutesToFinishMedian": 30,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "Stages by the clock",
+      "scenario": "late",
+      "runs": 500,
+      "stopped": 0,
+      "paused": 0,
+      "stoppedInterval": [
+        0,
+        0.007624618530903363
+      ],
+      "brokenMedian": 933,
+      "broken95": 967,
+      "minutesToDecideMedian": 90,
+      "minutesToFinishMedian": 90,
+      "lastStageMedian": 3
+    },
+    {
+      "rule": "5% limit",
+      "scenario": "late",
+      "runs": 500,
+      "stopped": 500,
+      "paused": 0,
+      "stoppedInterval": [
+        0.9923753814690965,
+        0.9999999999999998
+      ],
+      "brokenMedian": 25,
+      "broken95": 154,
+      "minutesToDecideMedian": 29,
+      "minutesToFinishMedian": null,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "10% limit",
+      "scenario": "late",
+      "runs": 500,
+      "stopped": 324,
+      "paused": 0,
+      "stoppedInterval": [
+        0.6051532346640738,
+        0.6885898782507789
+      ],
+      "brokenMedian": 350,
+      "broken95": 958,
+      "minutesToDecideMedian": 74,
+      "minutesToFinishMedian": 90,
+      "lastStageMedian": 3
+    },
+    {
+      "rule": "StopLine",
+      "scenario": "late",
+      "runs": 500,
+      "stopped": 500,
+      "paused": 0,
+      "stoppedInterval": [
+        0.9923753814690965,
+        0.9999999999999998
+      ],
+      "brokenMedian": 30,
+      "broken95": 45,
+      "minutesToDecideMedian": 31,
+      "minutesToFinishMedian": null,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "All at once",
+      "scenario": "outage",
+      "runs": 500,
+      "stopped": 0,
+      "paused": 0,
+      "stoppedInterval": [
+        0,
+        0.007624618530903363
+      ],
+      "brokenMedian": 0,
+      "broken95": 0,
+      "minutesToDecideMedian": 30,
+      "minutesToFinishMedian": 30,
+      "lastStageMedian": 1
+    },
+    {
+      "rule": "Stages by the clock",
+      "scenario": "outage",
+      "runs": 500,
+      "stopped": 0,
+      "paused": 0,
+      "stoppedInterval": [
+        0,
+        0.007624618530903363
+      ],
+      "brokenMedian": 0,
+      "broken95": 0,
+      "minutesToDecideMedian": 90,
+      "minutesToFinishMedian": 90,
+      "lastStageMedian": 3
+    },
+    {
+      "rule": "5% limit",
+      "scenario": "outage",
+      "runs": 500,
+      "stopped": 500,
+      "paused": 0,
+      "stoppedInterval": [
+        0.9923753814690965,
+        0.9999999999999998
+      ],
+      "brokenMedian": 0,
+      "broken95": 0,
+      "minutesToDecideMedian": 45,
+      "minutesToFinishMedian": null,
+      "lastStageMedian": 2
+    },
+    {
+      "rule": "10% limit",
+      "scenario": "outage",
+      "runs": 500,
+      "stopped": 500,
+      "paused": 0,
+      "stoppedInterval": [
+        0.9923753814690965,
+        0.9999999999999998
+      ],
+      "brokenMedian": 0,
+      "broken95": 0,
+      "minutesToDecideMedian": 45,
+      "minutesToFinishMedian": null,
+      "lastStageMedian": 2
+    },
+    {
+      "rule": "StopLine",
+      "scenario": "outage",
+      "runs": 500,
+      "stopped": 500,
+      "paused": 0,
+      "stoppedInterval": [
+        0.9923753814690965,
+        0.9999999999999998
+      ],
+      "brokenMedian": 0,
+      "broken95": 0,
+      "minutesToDecideMedian": 58,
+      "minutesToFinishMedian": null,
+      "lastStageMedian": 2
+    }
+  ]
+}
